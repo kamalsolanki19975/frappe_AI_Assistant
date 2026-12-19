@@ -20,6 +20,7 @@ from .base import (
 DEFAULT_BASE_URLS = {
 	"OpenAI": "https://api.openai.com/v1",
 	"Google Gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
+	"NVIDIA": "https://integrate.api.nvidia.com/v1",
 }
 
 
@@ -58,6 +59,8 @@ class OpenAICompatAdapter(ProviderAdapter):
 		for p in content:
 			if p.get("type") == "image":
 				parts.append({"type": "image_url", "image_url": {"url": f"data:{p['media_type']};base64,{p['data']}"}})
+			elif p.get("type") == "image_url":
+				parts.append(p)
 			else:
 				parts.append({"type": "text", "text": p.get("text", "")})
 		return parts
@@ -113,26 +116,41 @@ class OpenAICompatAdapter(ProviderAdapter):
 		finally:
 			resp.close()
 
+	def _is_nvidia(self) -> bool:
+		return self.config.provider_type == "NVIDIA" or "integrate.api.nvidia.com" in (self.config.base_url or "")
+
 	def chat(self, messages, tools: list[ToolSpec] | None = None, *, max_tokens=1500, temperature=0.2,
+			 top_p: float | None = None, reasoning_budget: int | None = None,
 			 stream=True, on_delta=None) -> ChatResult:
 		stream = bool(stream and self.config.supports_streaming)
+		eff_max = int(max_tokens or self.config.default_max_tokens or 1500)
 		payload = {
 			"model": self.config.model,
 			"messages": self.to_wire(messages),
-			"max_tokens": int(max_tokens),
+			"max_tokens": eff_max,
 			"stream": stream,
 		}
 		if temperature is not None:
 			payload["temperature"] = float(temperature)
+		eff_top_p = top_p if top_p is not None else self.config.top_p
+		if eff_top_p is not None and 0 < float(eff_top_p) <= 1.0:
+			payload["top_p"] = float(eff_top_p)
+		eff_rb = reasoning_budget if reasoning_budget is not None else self.config.reasoning_budget
+		if self._is_nvidia() and eff_rb and int(eff_rb) > 0:
+			payload["reasoning_budget"] = int(eff_rb)
 		if tools and self.config.supports_tools:
 			payload["tools"] = [
 				{"type": "function", "function": {"name": t.name, "description": t.description,
 												  "parameters": t.parameters}}
 				for t in tools
 			]
-		if stream:
+		if stream and not self._is_nvidia():
 			payload["stream_options"] = {"include_usage": True}
-		headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.config.api_key}"}
+		headers = {
+			"Content-Type": "application/json",
+			"Authorization": f"Bearer {self.config.api_key}",
+			"Accept": "text/event-stream" if stream else "application/json",
+		}
 		resp = self._post(self._url(), headers, payload, stream)
 		try:
 			return self._read_stream(resp, on_delta) if stream else self._read_json(resp)

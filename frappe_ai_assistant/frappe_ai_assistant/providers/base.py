@@ -101,6 +101,10 @@ class ProviderConfig:
 	max_retries: int = 2
 	supports_tools: bool = True
 	supports_streaming: bool = True
+	supports_vision: bool = False
+	top_p: float | None = None
+	reasoning_budget: int | None = None
+	default_max_tokens: int | None = None
 
 	def __repr__(self):  # never print the key
 		return f"ProviderConfig(name={self.name!r}, type={self.provider_type!r}, model={self.model!r})"
@@ -115,7 +119,8 @@ class ProviderAdapter:
 		self.session = session or requests.Session()
 
 	def chat(self, messages: list[dict], tools: list[ToolSpec] | None = None, *, max_tokens: int = 1500,
-			 temperature: float | None = 0.2, stream: bool = True,
+			 temperature: float | None = 0.2, top_p: float | None = None,
+			 reasoning_budget: int | None = None, stream: bool = True,
 			 on_delta: DeltaCallback | None = None) -> ChatResult:
 		raise NotImplementedError
 

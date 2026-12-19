@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 import frappe
 from pydantic import BaseModel, ValidationError
 
-from frappe_ai_assistant.frappe_ai_assistant.logger import audit, log_tool_call
+from frappe_ai_assistant.frappe_ai_assistant.audit.logger import audit, log_tool_call
 from frappe_ai_assistant.frappe_ai_assistant.providers.base import ToolSpec
 from frappe_ai_assistant.frappe_ai_assistant.services.erp.policy import PolicyError
 

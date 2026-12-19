@@ -17,6 +17,7 @@ from frappe_ai_assistant.frappe_ai_assistant.audit.logger import audit, log_usag
 from frappe_ai_assistant.frappe_ai_assistant.providers import router
 from frappe_ai_assistant.frappe_ai_assistant.providers.base import ProviderError, ProviderNotConfigured, TurnCancelled
 from frappe_ai_assistant.frappe_ai_assistant.security.untrusted import looks_like_injection, wrap
+from frappe_ai_assistant.frappe_ai_assistant.services import credits as credit_service
 from frappe_ai_assistant.frappe_ai_assistant.tools.registry import ToolContext, available_tools, run_tool
 
 from . import greeting, language as lang, render
@@ -240,10 +241,32 @@ def run_turn(message_name: str):
 	frappe.db.set_value(MESSAGE, msg.name, {"status": "Completed", "language": code}, update_modified=False)
 	_update_conversation(conv.name, msg, code, tin, tout)
 
+	credits_summary = None
+	try:
+		if status == "Completed" and cint(settings.get("credits_enabled")):
+			cost_credits = credit_service.calculate_turn_credits(settings, tin, tout)
+			if cost_credits > 0:
+				credit_service.apply_credit_entry(
+					wallet_key=credit_service.resolve_wallet_key(settings, user),
+					entry_type="AI Usage",
+					credits_delta=-cost_credits,
+					user=user,
+					provider=provider_used,
+					model=model_used,
+					tokens_used=tin + tout,
+					reference_doctype=MESSAGE,
+					reference_name=reply.name,
+					idempotency_key=f"usage::{reply.name}",
+					notes=f"AI turn ({tin} in + {tout} out tokens)",
+				)
+		credits_summary = credit_service.get_wallet_balance(settings, user)
+	except Exception:
+		frappe.log_error(title="Chikku AI credit deduction failed")
+
 	for t in tool_ctx.action_tokens:  # tokens go only to this user's browser
 		publish(user, {"type": "action_token", "conversation": conv.name, "message": reply.name, **t})
 	publish(user, {"type": "done", "conversation": conv.name, "message": reply.name,
-				   "payload": message_payload(reply)})
+				   "payload": message_payload(reply), "credits": credits_summary})
 	return reply.name
 
 
@@ -255,7 +278,11 @@ def _call_model(configs, messages, specs, settings, streamer, user, conversation
 		adapter = router.get_adapter(cfg)
 		t0 = time.monotonic()
 		try:
-			res = adapter.chat(messages, specs, max_tokens=cint(settings.max_response_tokens) or 1500,
+			max_out = cint(settings.max_response_tokens) or cint(cfg.default_max_tokens) or 1500
+			if cfg.default_max_tokens and max_out < cint(cfg.default_max_tokens) and getattr(cfg, "reasoning_budget", None):
+				# Reasoning models consume output tokens for thinking + final answer
+				max_out = max(max_out, min(cint(cfg.default_max_tokens), 65536))
+			res = adapter.chat(messages, specs, max_tokens=max_out,
 							   temperature=settings.temperature, stream=bool(settings.streaming_enabled),
 							   on_delta=streamer)
 		except TurnCancelled:

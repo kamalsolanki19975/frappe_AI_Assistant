@@ -18,6 +18,7 @@ from frappe_ai_assistant.frappe_ai_assistant.providers import router
 from frappe_ai_assistant.frappe_ai_assistant.providers.base import ProviderNotConfigured
 from frappe_ai_assistant.frappe_ai_assistant.security import limits
 from frappe_ai_assistant.frappe_ai_assistant.security.access import get_owned_conversation, require_access
+from frappe_ai_assistant.frappe_ai_assistant.services import credits as credit_service
 
 MAX_TEXT = 8000
 MAX_ATTACHMENTS = 8
@@ -114,6 +115,7 @@ def open_session(conversation: str | None = None) -> dict:
 		},
 		"provider_ready": _provider_ready(settings),
 		"capabilities": _capabilities(settings),
+		"credits": credit_service.get_wallet_balance(settings, frappe.session.user),
 		"language": pref.get("preferred_language") or "Auto",
 		"greeting_language": code,
 		"greeting": greet,
@@ -204,6 +206,7 @@ def send_message(text: str, conversation: str | None = None, context: str | dict
 
 	limits.check_message_rate(settings)
 	limits.check_budgets(settings)
+	credit_service.check_sufficient_credits(settings)
 	busy_since = frappe.utils.add_to_date(frappe.utils.now_datetime(), seconds=-(cint(settings.timeout_seconds) or 120) - 120)
 	if frappe.db.exists(MESSAGE, {"conversation": conversation, "status": ["in", ["Queued", "Processing"]],
 								  "modified": [">", busy_since]}):

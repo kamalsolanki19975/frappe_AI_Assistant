@@ -26,6 +26,26 @@
 						<option value="Hindi">हिन्दी</option>
 						<option value="Hinglish">Hinglish</option>
 					</select>
+					<button
+						v-if="s.credits && s.credits.enabled"
+						type="button"
+						class="cai-credit-pill"
+						:class="{ 'cai-credit-pill--low': s.credits.low_balance }"
+						:title="__('Business AI Credits & Razorpay Top-Up')"
+						@click="openSettings('credits')"
+					>
+						⚡ {{ s.credits.balance }} Cr
+					</button>
+					<button
+						type="button"
+						id="cai-settings-btn"
+						class="cai-icon-btn"
+						:title="__('Settings, Roles, Credits & Keys')"
+						:aria-label="__('Settings, Roles, Credits & Keys')"
+						@click="toggleSettings()"
+					>
+						<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33h.08a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.08a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+					</button>
 					<a class="cai-icon-btn cai-badge-wrap" href="/desk/chikku-activity" :title="__('Activity Centre')" :aria-label="__('Activity Centre')">
 						<svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
 						<span v-if="s.capabilities.new_alerts" class="cai-badge">{{ s.capabilities.new_alerts }}</span>
@@ -46,7 +66,11 @@
 				</div>
 			</header>
 
-			<div v-if="s.view === 'history'" class="cai-history">
+			<div v-if="s.view === 'settings'" class="cai-body">
+				<SettingsConsole :api="api" :store="store" :is-admin="!!s.capabilities.is_admin" :initial-tab="settingsTab" />
+			</div>
+
+			<div v-else-if="s.view === 'history'" class="cai-history">
 				<div class="cai-history__title">{{ __("Recent conversations") }}</div>
 				<button v-for="c in s.conversations" :key="c.name" class="cai-history__item" :class="{ active: c.name === s.conversation }" @click="store.selectConversation(c.name)">
 					<span class="cai-history__name">{{ c.title || __("Untitled") }}</span>
@@ -65,6 +89,9 @@
 					<p v-else class="cai-welcome__greeting">{{ s.assistant.description || __("How can I help you today?") }}</p>
 					<div v-if="s.status === 'not_configured'" class="cai-notice">
 						{{ __("Chikku AI isn't connected to an AI provider yet. An administrator can set this up in Chikku AI Settings.") }}
+						<button v-if="s.capabilities.is_admin" type="button" class="cai-link" @click="openSettings('providers')">
+							{{ __("Configure Provider & Key") }}
+						</button>
 					</div>
 					<div class="cai-suggestions">
 						<button v-for="p in prompts" :key="p.prompt" class="cai-suggestion" @click="sendText(p.prompt)">{{ p.prompt }}</button>
@@ -148,12 +175,28 @@
 <script setup>
 import { computed, nextTick, ref, watch } from "vue";
 import MessageItem from "./components/MessageItem.vue";
+import SettingsConsole from "./components/SettingsConsole.vue";
 import { ALLOWED_EXTENSIONS } from "./lib/store.js";
 
 const props = defineProps({ store: Object, api: Object, getContext: Function, avatarHtml: String });
 const store = props.store;
 const s = store.state;
 const __ = window.__ || ((t) => t);
+const settingsTab = ref("credits");
+
+function openSettings(tab) {
+	settingsTab.value = tab || (s.capabilities.is_admin ? "providers" : "credits");
+	s.view = "settings";
+	if (!s.expanded && s.layout !== "mobile") s.expanded = true;
+}
+
+function toggleSettings() {
+	if (s.view === "settings") {
+		s.view = "chat";
+	} else {
+		openSettings(s.capabilities.is_admin ? "providers" : "credits");
+	}
+}
 
 const draft = ref("");
 const scroller = ref(null);

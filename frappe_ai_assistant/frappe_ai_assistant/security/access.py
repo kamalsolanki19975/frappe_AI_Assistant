@@ -17,6 +17,19 @@ def get_settings():
 	return frappe.get_cached_doc(SETTINGS)
 
 
+def allowed_roles(settings=None) -> set[str]:
+	roles = set(ACCESS_ROLES)
+	try:
+		s = settings or get_settings()
+		extra = s.get("allowed_access_roles") or ""
+		for r in str(extra).split(","):
+			if r.strip():
+				roles.add(r.strip())
+	except Exception:
+		pass
+	return roles
+
+
 def has_access(user: str | None = None) -> bool:
 	user = user or frappe.session.user
 	if not user or user == "Guest":
@@ -25,7 +38,7 @@ def has_access(user: str | None = None) -> bool:
 		return True
 	if frappe.db.get_value("User", user, "user_type") != "System User":
 		return False
-	return bool(ACCESS_ROLES.intersection(frappe.get_roles(user)))
+	return bool(allowed_roles().intersection(frappe.get_roles(user)))
 
 
 def is_admin(user: str | None = None) -> bool:

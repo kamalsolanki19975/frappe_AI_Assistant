@@ -25,6 +25,7 @@ export function createStore({ api, storage, user, translate = (s) => s }) {
 		status: "ready", // ready | busy | not_configured | offline | error
 		assistant: { name: "Chikku AI", avatar: null, description: "" },
 		capabilities: { attachments: false, voice: false, context: true, drafts: false, max_upload_mb: 10 },
+		credits: { enabled: false, balance: 0, low_balance: false, wallet_key: "BUSINESS" },
 		language: "Auto",
 		suggested: [],
 		conversations: [],
@@ -62,6 +63,7 @@ export function createStore({ api, storage, user, translate = (s) => s }) {
 			const r = await api.openSession();
 			state.assistant = r.assistant || state.assistant;
 			state.capabilities = { ...state.capabilities, ...(r.capabilities || {}) };
+			if (r.credits) state.credits = { ...state.credits, ...r.credits };
 			state.language = r.language || "Auto";
 			state.suggested = r.suggested_prompts || [];
 			state.conversations = r.conversations || [];
@@ -238,6 +240,7 @@ export function createStore({ api, storage, user, translate = (s) => s }) {
 				replaceMessage(reply, evt.payload);
 				delete state.streaming[reply];
 				delete state.tools[reply];
+				if (evt.credits) state.credits = { ...state.credits, ...evt.credits };
 				state.activeReply = null;
 				state.sending = false;
 				state.status = "ready";

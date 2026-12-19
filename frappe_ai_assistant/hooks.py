@@ -22,9 +22,9 @@ app_license = "mit"
 # ]
 app_include_js = [
     # Chikku AI floating launcher (tiny; the chat panel bundle is lazy-loaded on first open).
-    "frappe_ai_assistant.bundle.js",
+    "chikku_ai.bundle.js",
 ]
-app_include_css = ["frappe_ai_assistant.bundle.css"]
+app_include_css = ["chikku_ai.bundle.css"]
 
 # Chikku AI: launcher config for permitted users (no secrets).
 extend_bootinfo = ["frappe_ai_assistant.frappe_ai_assistant.boot.extend_bootinfo"]

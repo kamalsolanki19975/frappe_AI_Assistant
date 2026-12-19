@@ -24,7 +24,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, flt, getdate, now_datetime
 
-from frappe_ai_assistant.frappe_ai_assistantimport REALTIME_EVENT
+from frappe_ai_assistant.frappe_ai_assistant import REALTIME_EVENT
 from frappe_ai_assistant.frappe_ai_assistant.excel import reader
 from frappe_ai_assistant.frappe_ai_assistant.services import files
 from frappe_ai_assistant.frappe_ai_assistant.services.erp.policy import DENY_DOCTYPES, DENY_PREFIXES

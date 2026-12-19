@@ -26,9 +26,46 @@ def after_migrate():
 	ensure_settings()
 	ensure_new_setting_defaults()
 	ensure_import_doctypes()
+	ensure_credit_defaults()
 	from frappe_ai_assistant.frappe_ai_assistant.knowledge.index import ensure_fulltext_index
 
 	ensure_fulltext_index()
+
+
+def ensure_credit_defaults():
+	if frappe.db.exists("DocType", "Chikku AI Credit Wallet") and not frappe.db.exists("Chikku AI Credit Wallet", "BUSINESS"):
+		from frappe_ai_assistant.frappe_ai_assistant.services.credits import apply_credit_entry, get_or_create_wallet
+
+		get_or_create_wallet(wallet_key="BUSINESS")
+		apply_credit_entry(
+			wallet_key="BUSINESS",
+			entry_type="Admin Grant",
+			credits_delta=100.0,
+			notes="Initial onboarding business AI credits",
+			idempotency_key="onboarding::BUSINESS::initial",
+			user="Administrator",
+		)
+	if frappe.db.exists("DocType", "Chikku AI Credit Package") and not frappe.db.count("Chikku AI Credit Package"):
+		for idx, (name, credits, amount, badge, desc) in enumerate(
+			[
+				("Starter Pack (500 Credits)", 500, 499, "Starter", "Ideal for daily ERP queries and insights."),
+				("Growth Pack (2,500 Credits)", 2500, 1999, "Popular", "Best value for teams using AI Chat, Imports & Analytics."),
+				("Enterprise Pack (10,000 Credits)", 10000, 6999, "Best Value", "High-volume business AI assistant usage."),
+			],
+			start=1,
+		):
+			doc = frappe.get_doc({
+				"doctype": "Chikku AI Credit Package",
+				"package_name": name,
+				"credits": credits,
+				"amount": amount,
+				"currency": "INR",
+				"badge": badge,
+				"description": desc,
+				"enabled": 1,
+				"sort_order": idx * 10,
+			})
+			doc.insert(ignore_permissions=True)
 
 
 def ensure_roles():

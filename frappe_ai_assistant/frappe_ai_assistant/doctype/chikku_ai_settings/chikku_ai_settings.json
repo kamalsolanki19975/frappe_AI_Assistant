@@ -107,7 +107,23 @@
   "cb_voice",
   "knowledge_chunk_chars",
   "sb_roles",
-  "capability_roles"
+  "allowed_access_roles",
+  "capability_roles",
+  "tab_billing",
+  "credits_enabled",
+  "credit_scope",
+  "credits_per_1k_tokens",
+  "cb_bill_1",
+  "min_credits_per_turn",
+  "low_credit_threshold",
+  "sb_razorpay",
+  "razorpay_enabled",
+  "razorpay_mode",
+  "razorpay_currency",
+  "cb_rzp_1",
+  "razorpay_key_id",
+  "razorpay_key_secret",
+  "razorpay_webhook_secret"
  ],
  "fields": [
   {
@@ -698,10 +714,104 @@
    "label": "Feature Availability by Role"
   },
   {
+   "description": "Comma-separated Roles permitted to open Chikku AI (in addition to Chikku AI User, Chikku AI Manager, and System Manager).",
+   "fieldname": "allowed_access_roles",
+   "fieldtype": "Data",
+   "label": "Allowed Access Roles"
+  },
+  {
    "fieldname": "capability_roles",
    "fieldtype": "Table",
    "label": "Feature Roles",
    "options": "Chikku AI Capability Role"
+  },
+  {
+   "fieldname": "tab_billing",
+   "fieldtype": "Tab Break",
+   "label": "Credits & Razorpay"
+  },
+  {
+   "default": "1",
+   "description": "Require positive credit balance in the Business/User AI Wallet to use Chikku AI.",
+   "fieldname": "credits_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Credit System"
+  },
+  {
+   "default": "Business Wallet",
+   "fieldname": "credit_scope",
+   "fieldtype": "Select",
+   "label": "Credit Scope",
+   "options": "Business Wallet\nPer User"
+  },
+  {
+   "default": "1.0",
+   "fieldname": "credits_per_1k_tokens",
+   "fieldtype": "Float",
+   "label": "Credits per 1,000 Tokens",
+   "precision": "3"
+  },
+  {
+   "fieldname": "cb_bill_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1.0",
+   "fieldname": "min_credits_per_turn",
+   "fieldtype": "Float",
+   "label": "Minimum Credits per Turn",
+   "precision": "2"
+  },
+  {
+   "default": "50",
+   "fieldname": "low_credit_threshold",
+   "fieldtype": "Float",
+   "label": "Low Credit Alert Threshold"
+  },
+  {
+   "fieldname": "sb_razorpay",
+   "fieldtype": "Section Break",
+   "label": "Razorpay Integration"
+  },
+  {
+   "default": "0",
+   "fieldname": "razorpay_enabled",
+   "fieldtype": "Check",
+   "label": "Enable Razorpay Top-Up"
+  },
+  {
+   "default": "Test",
+   "fieldname": "razorpay_mode",
+   "fieldtype": "Select",
+   "label": "Razorpay Mode",
+   "options": "Test\nLive"
+  },
+  {
+   "default": "INR",
+   "fieldname": "razorpay_currency",
+   "fieldtype": "Data",
+   "label": "Currency"
+  },
+  {
+   "fieldname": "cb_rzp_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "razorpay_key_id",
+   "fieldtype": "Data",
+   "label": "Razorpay Key ID"
+  },
+  {
+   "description": "Stored encrypted. Never sent to the browser.",
+   "fieldname": "razorpay_key_secret",
+   "fieldtype": "Password",
+   "label": "Razorpay Key Secret"
+  },
+  {
+   "description": "Used to verify X-Razorpay-Signature on payment webhooks.",
+   "fieldname": "razorpay_webhook_secret",
+   "fieldtype": "Password",
+   "label": "Razorpay Webhook Secret"
   }
  ],
  "index_web_pages_for_search": 0,

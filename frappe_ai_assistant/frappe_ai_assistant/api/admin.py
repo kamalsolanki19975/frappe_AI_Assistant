@@ -10,7 +10,7 @@ from frappe.utils import cstr, get_first_day, now_datetime, nowdate
 from frappe_ai_assistant.frappe_ai_assistant import AUDIT_LOG, PROVIDER, USAGE_LOG
 from frappe_ai_assistant.frappe_ai_assistant.audit.logger import log_usage
 from frappe_ai_assistant.frappe_ai_assistant.providers import router
-from frappe_ai_assistant.frappe_ai_assistantproviders.base import ProviderError
+from frappe_ai_assistant.frappe_ai_assistant.providers.base import ProviderError
 from frappe_ai_assistant.frappe_ai_assistant.security.access import require_admin
 from frappe_ai_assistant.frappe_ai_assistant.security.limits import check_simple_rate
 

@@ -21,6 +21,9 @@
   "supports_tools",
   "supports_streaming",
   "supports_vision",
+  "top_p",
+  "reasoning_budget",
+  "default_max_tokens",
   "sb_pricing",
   "model_prices",
   "sb_status",
@@ -39,13 +42,13 @@
    "unique": 1
   },
   {
-   "description": "Google Gemini and OpenAI-Compatible use the OpenAI-compatible protocol. Sarvam is used for speech (STT/TTS) only.",
+   "description": "Google Gemini, NVIDIA, and OpenAI-Compatible use the OpenAI-compatible protocol. Sarvam is used for speech (STT/TTS) only.",
    "fieldname": "provider_type",
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Provider Type",
-   "options": "OpenAI\nAnthropic\nGoogle Gemini\nOpenAI-Compatible\nSarvam",
+   "options": "OpenAI\nAnthropic\nGoogle Gemini\nNVIDIA\nOpenAI-Compatible\nSarvam",
    "reqd": 1
   },
   {
@@ -125,6 +128,28 @@
    "label": "Supports Vision"
   },
   {
+   "default": "0.95",
+   "description": "Nucleus sampling parameter (0 to 1). Used by NVIDIA Nemotron & compatible endpoints.",
+   "fieldname": "top_p",
+   "fieldtype": "Float",
+   "label": "Top P",
+   "precision": "2"
+  },
+  {
+   "default": "16384",
+   "description": "Token budget for reasoning models (e.g. NVIDIA Nemotron). 0 = omit.",
+   "fieldname": "reasoning_budget",
+   "fieldtype": "Int",
+   "label": "Reasoning Budget"
+  },
+  {
+   "default": "65536",
+   "description": "Maximum completion tokens allowed for this provider/model.",
+   "fieldname": "default_max_tokens",
+   "fieldtype": "Int",
+   "label": "Max Output Tokens"
+  },
+  {
    "description": "Optional. Used only to estimate cost; leave empty if unknown.",
    "fieldname": "sb_pricing",
    "fieldtype": "Section Break",
@@ -194,8 +219,8 @@
    "write": 1
   },
   {
-   "create": 0,
-   "delete": 0,
+   "create": 1,
+   "delete": 1,
    "email": 0,
    "export": 0,
    "permlevel": 0,
@@ -204,6 +229,14 @@
    "report": 0,
    "role": "Chikku AI Manager",
    "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "read": 1,
+   "role": "Chikku AI Manager",
    "write": 1
   }
  ],

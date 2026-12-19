@@ -102,4 +102,18 @@ export const api = {
 		if (conversation) form.append("conversation", conversation);
 		return request("files.upload", {}, "POST", { body: form });
 	},
+	getBillingOverview: () => request("billing.get_billing_overview", {}, "GET"),
+	getAdminConsole: () => request("billing.get_admin_console", {}, "GET"),
+	saveProvider: (payload) => request("billing.save_provider", { payload }),
+	testProvider: (provider) => request("admin.test_provider", { provider }),
+	deleteProvider: (provider) => request("billing.delete_provider", { provider }),
+	saveSettings: (payload) => request("billing.save_settings", { payload }),
+	createRole: (role_name, grant_ai_access = 1) => request("billing.create_role", { role_name, grant_ai_access }),
+	updateUserRoles: (user, roles) => request("billing.update_user_roles", { user, roles }),
+	adjustCredits: (wallet_key, credits_delta, notes) => request("billing.adjust_credits", { wallet_key, credits_delta, notes }),
+	saveCreditPackage: (payload) => request("billing.save_credit_package", { payload }),
+	testRazorpay: () => request("billing.test_razorpay_connection", {}),
+	createRazorpayOrder: (package_name) => request("billing.create_razorpay_order", { package_name }),
+	verifyRazorpayPayment: (razorpay_order_id, razorpay_payment_id, razorpay_signature) =>
+		request("billing.verify_razorpay_payment", { razorpay_order_id, razorpay_payment_id, razorpay_signature }),
 };

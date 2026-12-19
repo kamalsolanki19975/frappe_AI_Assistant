@@ -9,7 +9,7 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 import frappe
-from frappe.utils import cint
+from frappe.utils import cint, flt
 from frappe.utils.password import get_decrypted_password
 
 from frappe_ai_assistant.frappe_ai_assistant import PROVIDER
@@ -22,6 +22,7 @@ from .sarvam import SarvamAdapter
 ADAPTERS = {
 	"OpenAI": OpenAICompatAdapter,
 	"Google Gemini": OpenAICompatAdapter,
+	"NVIDIA": OpenAICompatAdapter,
 	"OpenAI-Compatible": OpenAICompatAdapter,
 	"Anthropic": AnthropicAdapter,
 	"Sarvam": SarvamAdapter,
@@ -48,12 +49,15 @@ def validate_base_url(url: str | None):
 def load_config(provider_name: str, model: str | None = None) -> ProviderConfig:
 	if not provider_name:
 		raise ProviderNotConfigured("No AI provider is selected in Chikku AI Settings.")
-	row = frappe.db.get_value(
-		PROVIDER, provider_name,
-		["name", "provider_type", "enabled", "base_url", "default_model", "timeout_seconds", "max_retries",
-		 "supports_tools", "supports_streaming"],
-		as_dict=True,
-	)
+	fields = [
+		"name", "provider_type", "enabled", "base_url", "default_model", "timeout_seconds",
+		"max_retries", "supports_tools", "supports_streaming", "supports_vision",
+	]
+	meta = frappe.get_meta(PROVIDER)
+	for extra in ("top_p", "reasoning_budget", "default_max_tokens"):
+		if meta.has_field(extra):
+			fields.append(extra)
+	row = frappe.db.get_value(PROVIDER, provider_name, fields, as_dict=True)
 	if not row:
 		raise ProviderNotConfigured("The selected AI provider no longer exists.")
 	if not row.enabled:
@@ -67,11 +71,15 @@ def load_config(provider_name: str, model: str | None = None) -> ProviderConfig:
 	local = row.base_url and urlparse(row.base_url).hostname in ("localhost", "127.0.0.1", "::1")
 	if not api_key and not local:
 		raise ProviderNotConfigured("The AI provider has no API key configured.")
+	top_p = flt(row.get("top_p")) if row.get("top_p") not in (None, "") else None
+	rb = cint(row.get("reasoning_budget")) if row.get("reasoning_budget") not in (None, "") else None
+	dmax = cint(row.get("default_max_tokens")) if row.get("default_max_tokens") not in (None, "") else None
 	return ProviderConfig(
 		name=row.name, provider_type=row.provider_type, base_url=row.base_url or "", api_key=api_key or "",
 		model=(model or row.default_model or "").strip(), timeout=cint(row.timeout_seconds) or 60,
 		max_retries=cint(row.max_retries), supports_tools=bool(row.supports_tools),
-		supports_streaming=bool(row.supports_streaming),
+		supports_streaming=bool(row.supports_streaming), supports_vision=bool(row.get("supports_vision")),
+		top_p=top_p, reasoning_budget=rb, default_max_tokens=dmax,
 	)
 
 

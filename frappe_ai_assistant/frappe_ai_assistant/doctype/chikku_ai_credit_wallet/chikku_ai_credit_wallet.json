@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:wallet_key",
+ "creation": "2026-12-18 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "wallet_key",
+  "wallet_type",
+  "user",
+  "cb_1",
+  "credits_balance",
+  "total_credits_purchased",
+  "total_credits_used",
+  "low_balance_threshold",
+  "last_topup_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "wallet_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Wallet Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Business Wallet",
+   "fieldname": "wallet_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Wallet Type",
+   "options": "Business Wallet\nPer User"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "credits_balance",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Credits Balance",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_credits_purchased",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Purchased / Granted",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "total_credits_used",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Consumed",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "default": "50",
+   "fieldname": "low_balance_threshold",
+   "fieldtype": "Float",
+   "label": "Low Balance Threshold",
+   "precision": "2"
+  },
+  {
+   "fieldname": "last_topup_on",
+   "fieldtype": "Datetime",
+   "label": "Last Top-Up On",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-18 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Frappe Ai Assistant",
+ "name": "Chikku AI Credit Wallet",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "read": 1,
+   "role": "Chikku AI Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Chikku AI User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
